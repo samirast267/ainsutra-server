@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 
@@ -7,6 +8,7 @@ app.use(express.json());
 app.use('/api', require('./auth'));
 app.use('/graphql', require('./graphql'));
 
+require('./ai')(app);
 // ---- Seed data ----
 const categories = [
   { id: 1, name: 'Family Law' },
