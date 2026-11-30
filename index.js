@@ -9,6 +9,7 @@ app.use('/api', require('./auth'));
 app.use('/graphql', require('./graphql'));
 
 require('./ai')(app);
+require('./report')(app);
 // ---- Seed data ----
 const categories = [
   { id: 1, name: 'Family Law' },
