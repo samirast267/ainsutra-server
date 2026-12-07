@@ -68,4 +68,22 @@ module.exports = function (app) {
       res.status(500).json({ error: String(e.message || e) });
     }
   });
+  app.get('/api/export/lawyers.csv', async (req, res) => {
+    try {
+      const port = process.env.PORT || 3000;
+      const r = await fetch(`http://127.0.0.1:${port}/api/lawyers?limit=200`);
+      const j = await r.json();
+      const list = Array.isArray(j) ? j : j.data || j.lawyers || j.items || j.results || [];
+      const esc = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      const rows = [['id', 'name', 'category', 'district', 'proBono']];
+      list.forEach((l) =>
+        rows.push([l.id, l.name, l.category || l.categoryName || l.categoryId, l.district, l.proBono ? 'Yes' : 'No'])
+      );
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', 'attachment; filename="lawyers.csv"');
+      res.send('\ufeff' + rows.map((row) => row.map(esc).join(',')).join('\r\n'));
+    } catch (e) {
+      res.status(500).json({ error: String(e.message || e) });
+    }
+  });
 };
